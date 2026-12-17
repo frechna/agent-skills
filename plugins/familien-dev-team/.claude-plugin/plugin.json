@@ -1,0 +1,8 @@
+{
+  "name": "familien-dev-team",
+  "version": "0.1.0",
+  "description": "Schlankes Dev-Team für die Familien-Apps: 5 Skills, 3 Agenten mit festem Modell, 2 Befehle. Zugeschnitten aus addyosmani/agent-skills.",
+  "author": { "name": "frechna" },
+  "repository": "https://github.com/frechna/agent-skills",
+  "license": "MIT"
+}

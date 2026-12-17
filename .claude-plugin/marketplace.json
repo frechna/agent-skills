@@ -17,7 +17,29 @@
       "description": "Production-grade engineering skills covering every phase of software development: spec, plan, build, verify, review, and ship.",
       "homepage": "https://github.com/addyosmani/agent-skills",
       "license": "MIT",
-      "keywords": ["skills", "agents", "engineering", "spec", "tdd", "review", "ship"]
+      "keywords": [
+        "skills",
+        "agents",
+        "engineering",
+        "spec",
+        "tdd",
+        "review",
+        "ship"
+      ]
+    },
+    {
+      "name": "familien-dev-team",
+      "version": "0.1.0",
+      "source": "./plugins/familien-dev-team",
+      "description": "Schlankes Dev-Team für die Familien-Apps: 5 Skills, 3 Agenten mit festem Modell (Sonnet/Opus), Befehle /feature und /abnahme.",
+      "license": "MIT",
+      "keywords": [
+        "familie",
+        "fastapi",
+        "tdd",
+        "review",
+        "deutsch"
+      ]
     }
   ]
 }
