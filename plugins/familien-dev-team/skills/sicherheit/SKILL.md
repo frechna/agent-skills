@@ -5,7 +5,9 @@ description: Sicherheitsregeln für die Familien-Apps (Anmeldung, Eingaben, Frem
 
 # Sicherheit
 
-Kurzfassung von `security-and-hardening` (addyosmani/agent-skills), zugeschnitten auf Portal + Haus-App.
+Kurzfassung von `security-and-hardening` (addyosmani/agent-skills), zugeschnitten auf kleine Familien-Apps hinter einem Login-Proxy.
+
+**Projektregeln zuerst lesen:** `docs/SICHERHEIT.md` im App-Repo (Vertrauensgrenzen, freie Pfade, wertvolle Daten). Diese Datei ist privat und gehört nicht in öffentliche Repos.
 
 ## Zuerst: Was kann schiefgehen?
 
@@ -13,18 +15,18 @@ Vor der Änderung kurz beantworten: Wer kann diese Route erreichen (mit/ohne Log
 
 ## Immer
 
-- **Fail closed**: Das Portal (`server.py`) leitet `/haus/…` **erst nach** der Authelia-Prüfung weiter. Ist Authelia nicht erreichbar, wird gesperrt, nie durchgelassen.
-- **Freie Pfade bleiben minimal**: ohne Login nur `kalender/muell.ics?token=…`, `manifest.webmanifest`, `static/icons/`. Jeder neue freie Pfad braucht eine Begründung und einen Test in `tests/test_portal.py`.
-- **Pfad-Tricks abweisen**: `..`, `%2e`, `%2f`, `%5c`, `\` liefern 400.
-- **Schreibende Aufrufe** brauchen den Header `X-FF: 1` (CSRF-Schutz).
+- **Fail closed**: Fällt die Anmeldeprüfung aus, wird gesperrt, nie durchgelassen.
+- **Freie Pfade bleiben minimal**: nur die in `docs/SICHERHEIT.md` genannten. Jeder neue braucht Begründung, OK und einen Test.
+- **Pfad-Tricks abweisen**: `..`, `%2e`, `%2f`, `%5c`, `\`, doppelt kodiert → 400.
+- **CSRF**: Schreibende Aufrufe brauchen das im Projekt vereinbarte Merkmal (Header).
 - **SQL nur mit Platzhaltern** (`?`), nie per f-String.
 - **Ausgaben escapen**: Im Frontend `textContent` statt `innerHTML` für Nutzer- und Fremddaten (Rezepttitel aus Importen!).
 - **Fremd-Abrufe (SSRF)**: Beim Rezept-Import per Link nur `http/https`. Keine Ziele im lokalen Netz (127.0.0.1, 10.x, 192.168.x, 172.16–31.x, `localhost`, `.local`), mit Timeout und Größenlimit.
-- **Geheimnisse** (ntfy-Token, Kalender-Token, Authelia-Secrets, `.env`) nie ins Repo, nie in Logs, nie in Antworten. Tokens mit `secrets.token_urlsafe`, Vergleich mit `hmac.compare_digest`.
+- **Geheimnisse** (Tokens, Secrets des Login-Dienstes, `.env`) nie ins Repo, nie in Logs, nie in Antworten. Tokens mit `secrets.token_urlsafe`, Vergleich mit `hmac.compare_digest`.
 
 ## Erst fragen
 
-- Neue Route ohne Login, neue Weiterleitung im Portal, Änderungen an `authelia.yml`, `start.sh` oder `compose.yml`
+- Neue Route ohne Login, Änderungen an Weiterleitung, Login-Konfiguration, Startskript oder Container-Konfiguration
 - Neue Abhängigkeit (Paket): Nutzen, Pflegezustand, Größe prüfen
 - Alles, was `data/` auf dem NAS verändert
 
@@ -36,4 +38,4 @@ Vor der Änderung kurz beantworten: Wer kann diese Route erreichen (mit/ohne Log
 
 ## Fertig, wenn
 
-Für jede neue Angriffsfläche gibt es einen Test, besonders für „ohne Login → 401/302“ und „Pfad-Trick → 400“. Bei Änderungen an Portal, Anmeldung oder compose hat der `security-auditor` geprüft.
+Für jede neue Angriffsfläche gibt es einen Test, besonders für „ohne Login → 401/302“ und „Pfad-Trick → 400“. Bei Änderungen an Anmeldung, Weiterleitung oder Container-Konfiguration hat der `security-auditor` geprüft.

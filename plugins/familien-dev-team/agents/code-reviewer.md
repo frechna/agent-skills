@@ -20,7 +20,7 @@ Testbefehl: wie in der `CLAUDE.md` des Projekts (z. B. `.venv/bin/python -m pyte
    - **Korrektheit**: Randfälle (leer, None, Umlaute, Zeitzone Europe/Berlin), Fehlerpfade, Datenbank-Migration nur additiv
    - **Lesbarkeit**: Namen (deutsch wie im Bestand), Verschachtelung, tote Reste
    - **Architektur**: Passt es zu den bestehenden Mustern (`app/modules/*`, `db.py`)? Wurde ein vorhandener Helfer dupliziert? Wächst eine ohnehin große Datei unnötig?
-   - **Sicherheit**: Regeln aus dem Skill `sicherheit`. Bei Änderungen an `server.py`, `start.sh`, `compose.yml` oder `authelia.yml` den Hinweis geben: „security-auditor nötig“.
+   - **Sicherheit**: Regeln aus dem Skill `sicherheit`. Berührt der Diff eine Datei aus „Sicherheitsrelevante Dateien“ in `docs/SICHERHEIT.md`, den Hinweis geben: „security-auditor nötig“.
    - **Performance**: N+1-Abfragen, unbegrenzte Listen, blockierende Fremd-Abrufe ohne Timeout
 4. `pytest -q` laufen lassen, wenn der Auftrag das nicht ausschließt.
 

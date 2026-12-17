@@ -14,18 +14,16 @@ Testbefehl: wie in der `CLAUDE.md` des Projekts (z. B. `.venv/bin/python -m pyte
 
 ## Bedrohungsmodell
 
-- Zugang nur über Tailscale. Das Portal (`finanzen/portal/server.py`, :8770) prüft jede Anfrage über Authelia (:9091), bevor es `/haus/…` an die Haus-App (127.0.0.1:8780) weiterleitet.
-- Die Haus-App selbst hat keinen eigenen Login und vertraut `X-Remote-User`. Wer das Portal umgeht oder einen Pfad-Trick findet, hat vollen Zugriff.
-- Ohne Login sind nur `kalender/muell.ics?token=…`, `manifest.webmanifest` und `static/icons/` erreichbar.
-- Wertvolle Daten: Finanzregister, Dokumente und Verträge der Familie unter `/data`, Authelia-Secrets, ntfy-Token.
+Zuerst `docs/SICHERHEIT.md` des Projekts lesen: Vertrauensgrenzen, freie Pfade, wertvolle Daten, Fremd-Abrufe. Wenn die Datei fehlt, das als Befund melden und das Modell aus `CLAUDE.md` und dem Code ableiten.
+Typisches Muster bei uns: Ein Login-Proxy prüft jede Anfrage, die App dahinter vertraut seinen Headern. Wer den Proxy umgeht, hat vollen Zugriff.
 
 ## Prüfpunkte
 
-1. **Umgehung der Anmeldung**: fail closed bei Authelia-Ausfall? Kodierungs- und Pfad-Tricks (`..`, `%2e`, `%2f`, `%5c`, doppelt kodiert, `//`)? Methoden-Tricks (HEAD, OPTIONS)?
-2. **Header**: Kann ein Client `X-Remote-User` oder `X-Forwarded-*` selbst setzen und durchreichen? Wird der Anmelde-Cookie weitergegeben?
-3. **CSRF**: Brauchen alle schreibenden Aufrufe `X-FF: 1`?
+1. **Umgehung der Anmeldung**: fail closed, wenn die Anmeldeprüfung ausfällt? Kodierungs- und Pfad-Tricks (`..`, `%2e`, `%2f`, `%5c`, doppelt kodiert, `//`)? Methoden-Tricks (HEAD, OPTIONS)?
+2. **Header**: Kann ein Client die Identitäts-Header oder `X-Forwarded-*` selbst setzen und durchreichen? Wird der Anmelde-Cookie weitergegeben?
+3. **CSRF**: Haben alle schreibenden Aufrufe den vereinbarten Schutz?
 4. **Injection und XSS**: SQL ohne Platzhalter, `innerHTML` mit Fremd- oder Nutzerdaten, `subprocess` mit Eingaben
-5. **SSRF** beim Rezept-Import, Kalender-Abruf und Lidl-Suche: interne Ziele, Weiterleitungen auf interne Ziele, fehlende Timeouts und Größenlimits
+5. **SSRF** bei allen Fremd-Abrufen (Importe per Link, Kalender, Suchen): interne Ziele, Weiterleitungen auf interne Ziele, fehlende Timeouts und Größenlimits
 6. **Geheimnisse und Daten**: Tokens in Logs, Antworten oder Repo. Persönliche Daten in Fremd-Abrufen.
 7. **Container**: neue Ports, Volumes ohne `:ro`, Rechte
 
